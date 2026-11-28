@@ -1,0 +1,56 @@
+<!doctype html><meta charset="utf-8">
+<style>
+:root{--bg:#000;--card:#080808;--ln:#1f1f1f;--fg:#f5f5f5;--mu:#808080}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:13px 'Segoe UI',sans-serif;overflow:hidden}
+body{animation:in .28s ease-out both;border:1px solid var(--ln)}
+@keyframes in{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+header{display:flex;align-items:center;justify-content:space-between;padding:16px 22px;border-bottom:1px solid var(--ln);-webkit-app-region:drag}
+h1{font-size:13px;font-weight:600;letter-spacing:.35em;margin:0}
+header button{-webkit-app-region:no-drag}
+main{height:calc(100% - 118px);overflow:auto;padding:8px 22px}
+h2{font-size:10px;letter-spacing:.25em;color:var(--mu);margin:20px 0 8px;font-weight:500}
+.r{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #0f0f0f}
+select,input[type=color]{background:var(--card);color:var(--fg);border:1px solid var(--ln);border-radius:8px;padding:5px 8px;font:inherit}
+input[type=color]{width:42px;height:28px;padding:2px}
+input[type=range]{width:170px;accent-color:#fff}
+input[type=checkbox]{appearance:none;width:36px;height:20px;border-radius:20px;background:#222;position:relative;cursor:pointer;transition:background .2s}
+input[type=checkbox]::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#808080;transition:transform .2s,background .2s}
+input[type=checkbox]:checked{background:#fff}input[type=checkbox]:checked::after{transform:translateX(16px);background:#000}
+button{background:var(--card);color:var(--fg);border:1px solid var(--ln);border-radius:10px;padding:7px 14px;cursor:pointer;font:inherit;transition:transform .15s,background .15s}
+button:hover{background:#151515}button:active{transform:scale(.96)}
+.seg{display:flex;gap:6px}.seg button.on{background:#fff;color:#000}
+footer{position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:space-between;padding:14px 22px;border-top:1px solid var(--ln);background:var(--bg)}
+small{color:var(--mu)}
+</style>
+<header><h1>CUSTOMIZE</h1><button onclick="nova.closeSettings()">✕</button></header>
+<main id="m"></main>
+<footer><button onclick="nova.resetSettings().then(render)">Reset to defaults</button><button class="on" style="background:#fff;color:#000" onclick="nova.closeSettings()">Done</button></footer>
+<script>
+const G=[
+['PERFORMANCE',[['seg','perf','Mode',[['low','LOW'],['balanced','BALANCED'],['ultra','ULTRA']]]]],
+['THEME',[['sel','theme','Theme',[['pure','Pure Black'],['amoled','AMOLED Black'],['dark','Dark Grey'],['white','White'],['custom','Custom']]],
+  ['color','accent','Accent color'],['color','customBg','Custom background'],['color','customFg','Custom text']]],
+['ANIMATIONS',[['chk','anim','Animations'],['chk','startup','Startup animation'],['chk','hover','Hover effects'],['chk','bgEffect','Background lighting'],
+  ['rng','animSpeed','Speed',0.25,2,0.05],['rng','intensity','Transition intensity',0,100,5]]],
+['INTERFACE',[['rng','sidebarWidth','Sidebar width',200,320,10],['chk','compact','Compact mode'],['rng','radius','Rounded corners',0,24,1],
+  ['rng','transparency','Transparency',0,100,5],['rng','spacing','Spacing %',60,140,5],
+  ['sel','font','Typography',[['system','Segoe UI'],['geometric','Geometric'],['serif','Serif'],['mono','Mono']]]]]
+];
+const m=document.getElementById('m');
+function set(k,v){nova.setSettings({[k]:v})}
+async function render(){
+ const s=await nova.getSettings();m.innerHTML='';
+ for(const [t,rows] of G){const h=document.createElement('h2');h.textContent=t;m.append(h);
+  for(const r of rows){const [type,key,label,a,b,c]=r;const d=document.createElement('div');d.className='r';
+   const l=document.createElement('span');l.textContent=label;d.append(l);let e;
+   if(type==='chk'){e=Object.assign(document.createElement('input'),{type:'checkbox',checked:!!s[key]});e.onchange=()=>set(key,e.checked)}
+   else if(type==='color'){e=Object.assign(document.createElement('input'),{type:'color',value:s[key]});e.oninput=()=>set(key,e.value)}
+   else if(type==='rng'){e=Object.assign(document.createElement('input'),{type:'range',min:a,max:b,step:c,value:s[key]});e.onchange=()=>set(key,+e.value)}
+   else if(type==='sel'){e=document.createElement('select');for(const [v,n] of a){const o=new Option(n,v);o.selected=s[key]===v;e.add(o)}e.onchange=()=>set(key,e.value)}
+   else if(type==='seg'){e=document.createElement('div');e.className='seg';for(const [v,n] of a){const bt=document.createElement('button');bt.textContent=n;if(s[key]===v)bt.className='on';bt.onclick=()=>{set(key,v);[...e.children].forEach(x=>x.className='');bt.className='on'};e.append(bt)}}
+   d.append(e);m.append(d)}}
+ const n=document.createElement('p');n.innerHTML='<small>Settings are saved automatically on this PC. LOW disables animations, blur and lighting for maximum speed.</small>';m.append(n);
+}
+render();
+</script>

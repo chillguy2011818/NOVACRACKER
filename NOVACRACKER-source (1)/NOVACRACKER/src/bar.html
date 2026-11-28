@@ -1,0 +1,30 @@
+<!doctype html><meta charset="utf-8">
+<style>
+:root{--bg:#000;--fg:#fff;--bd:#1a1a1a}
+html,body{margin:0;height:36px;overflow:hidden;background:var(--bg);color:var(--fg);font:12px 'Segoe UI',sans-serif;user-select:none;transition:background .25s}
+.bar{display:flex;align-items:center;height:36px;padding:0 150px 0 10px;border-bottom:1px solid var(--bd);-webkit-app-region:drag;box-sizing:border-box}
+.brand{display:flex;align-items:center;gap:8px;font-weight:600;letter-spacing:.28em;font-size:11px;margin-right:14px}
+.brand svg{width:16px;height:16px}
+button{-webkit-app-region:no-drag;background:transparent;border:0;color:var(--fg);width:30px;height:26px;border-radius:8px;cursor:pointer;opacity:.7;transition:opacity .15s,transform .15s,background .15s;display:grid;place-items:center}
+button:hover{opacity:1;background:rgba(128,128,128,.2)} button:active{transform:scale(.92)}
+button svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sp{flex:1}.mode{font-size:10px;letter-spacing:.15em;opacity:.5;margin-right:8px;text-transform:uppercase}
+</style>
+<div class="bar">
+  <div class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V4l16 16V4"/></svg>NOVACRACKER</div>
+  <button title="Back" onclick="nova.nav('back')"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button title="Forward" onclick="nova.nav('forward')"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  <button title="Reload" onclick="nova.nav('reload')"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg></button>
+  <button title="Home" onclick="nova.nav('home')"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></button>
+  <div class="sp"></div>
+  <span class="mode" id="mode"></span>
+  <button title="Fullscreen" onclick="nova.nav('fullscreen')"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  <button title="Customize" onclick="nova.openSettings()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></button>
+</div>
+<script>
+const P={white:['#fff','#000','#dcdcdc'],dark:['#151515','#fff','#303030']};
+function paint(s){const c=s.theme==='custom'?[s.customBg,s.customFg,'#808080']:P[s.theme]||['#000','#fff','#1a1a1a'];
+ const r=document.documentElement.style;r.setProperty('--bg',c[0]);r.setProperty('--fg',c[1]);r.setProperty('--bd',c[2]);
+ document.getElementById('mode').textContent=s.perf;}
+nova.getSettings().then(paint);nova.onSettings(paint);
+</script>
